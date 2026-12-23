@@ -12,7 +12,7 @@ if (!url || !key) {
  * client below tidies the address bar: whether this is a return from one, and
  * if the link was refused (used already, or expired), what Supabase said.
  */
-const landing = `${window.location.hash} ${window.location.search}`
+const landing = typeof window === 'undefined' ? '' : `${window.location.hash} ${window.location.search}`
 export const arrivedFromReset = /type=recovery/.test(landing)
 export const resetLinkError = (() => {
   const m = landing.match(/error_description=([^&\s]+)/)
