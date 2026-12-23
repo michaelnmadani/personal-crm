@@ -7,7 +7,7 @@ end $$;
 grant anon, authenticated, service_role to postgres;
 
 create schema auth;
-create table auth.users (id uuid primary key, email text);
+create table auth.users (id uuid primary key, email text, encrypted_password text, email_change text default '', phone text);
 create function auth.uid() returns uuid language sql stable as $$
   select coalesce(
     nullif(current_setting('request.jwt.claim.sub', true), ''),

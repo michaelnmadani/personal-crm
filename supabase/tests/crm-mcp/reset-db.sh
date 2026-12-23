@@ -1,7 +1,6 @@
 #!/bin/bash
 # Builds a throwaway local copy of the CRM database for the connector tests:
-# just enough of Supabase (stub.sql), every migration in order, then the live
-# database's demo read-only rule (live-demo-rule.sql — not yet in a migration).
+# just enough of Supabase (stub.sql), then every migration in order.
 #
 #   apt-get install -y postgresql && pg_ctlcluster 16 main start
 #   supabase/tests/crm-mcp/reset-db.sh
@@ -12,6 +11,5 @@ run() { su postgres -c "psql -q -v ON_ERROR_STOP=1 -d crm" < "$1" >/dev/null 2>/
 su postgres -c "psql -q -c 'drop database if exists crm' -c 'create database crm'" >/dev/null 2>&1
 run "$HERE/stub.sql"
 for f in "$HERE"/../../migrations/*.sql; do run "$f"; done
-run "$HERE/live-demo-rule.sql"
 su postgres -c "psql -q -c \"alter user postgres password 'local'\"" >/dev/null
 echo "local db ready ($(ls "$HERE"/../../migrations/*.sql | wc -l) migrations)"

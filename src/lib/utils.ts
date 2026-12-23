@@ -84,3 +84,19 @@ export function download(filename: string, text: string) {
   a.click()
   URL.revokeObjectURL(a.href)
 }
+
+/**
+ * A stored web address made safe to link to: http(s) only, with https added to
+ * a bare domain. Anything else — a `javascript:` link pasted or imported into a
+ * contact — gives null, so it is never rendered as a link that could run code.
+ */
+export function safeHref(raw: string | null | undefined): string | null {
+  const s = raw?.trim()
+  if (!s) return null
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`)
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : null
+  } catch {
+    return null
+  }
+}

@@ -12,6 +12,27 @@ let autoUpdater = null
 // use the bundled copy.
 const REMOTE_URL = 'https://personal-crm-seven-fawn.vercel.app'
 
+/** Only web, email and phone links go to another app — never file:, smb: or custom schemes. */
+const openOutside = (url) => {
+  try {
+    if (['https:', 'http:', 'mailto:', 'tel:'].includes(new URL(url).protocol)) shell.openExternal(url)
+  } catch {
+    // not a URL at all: ignore it
+  }
+}
+
+/** Is this the app itself? Compared by origin, so a look-alike such as "…vercel.app.evil.com" isn't. */
+const isAppUrl = (url) => {
+  try {
+    const u = new URL(url)
+    if (u.protocol === 'file:') return true
+    if (isDev && u.origin === 'http://127.0.0.1:5173') return true
+    return !!REMOTE_URL && u.origin === new URL(REMOTE_URL).origin
+  } catch {
+    return false
+  }
+}
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1200,
@@ -45,17 +66,13 @@ function createWindow() {
   // Open mailto:/tel:/https links (from contact cards) in the real browser or
   // mail client instead of hijacking the app window.
   win.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url)
+    openOutside(url)
     return { action: 'deny' }
   })
   win.webContents.on('will-navigate', (e, url) => {
-    const allowed =
-      url.startsWith('file:') ||
-      url.startsWith('http://127.0.0.1') ||
-      (REMOTE_URL && url.startsWith(REMOTE_URL))
-    if (!allowed) {
+    if (!isAppUrl(url)) {
       e.preventDefault()
-      shell.openExternal(url)
+      openOutside(url)
     }
   })
 

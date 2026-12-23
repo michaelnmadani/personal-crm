@@ -20,7 +20,7 @@ import {
   useWorkHistory,
 } from '../lib/hooks'
 import { parseLinkedInExperience, workKey, type WorkDraft } from '../lib/parseLinkedIn'
-import { ageOf, ago, daysUntil, fmtBirthday, fmtDate, fmtDateTime, fullName, kitDueInDays, nextOccurrence, turningAge } from '../lib/utils'
+import { ageOf, ago, daysUntil, fmtBirthday, fmtDate, fmtDateTime, fullName, kitDueInDays, nextOccurrence, safeHref, turningAge } from '../lib/utils'
 import { Avatar } from '../components/Avatar'
 import { ContactForm } from '../components/ContactForm'
 import { Icon, KIND_ICON } from '../components/Icon'
@@ -1179,9 +1179,9 @@ export function ContactProfile() {
 
         {(contact.emails.length > 0 || contact.phones.length > 0 || contact.website || contact.linkedin_url) && (
           <div className="flex flex-wrap gap-x-5 gap-y-1 mt-4 text-sm">
-            {contact.linkedin_url && (
+            {safeHref(contact.linkedin_url) && (
               <a
-                href={contact.linkedin_url}
+                href={safeHref(contact.linkedin_url)!}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-1.5 text-indigo-400 hover:underline"
@@ -1189,9 +1189,9 @@ export function ContactProfile() {
                 <Icon name="linkedin" className="w-3.5 h-3.5" /> LinkedIn
               </a>
             )}
-            {contact.website && (
+            {safeHref(contact.website) && (
               <a
-                href={contact.website.startsWith('http') ? contact.website : `https://${contact.website}`}
+                href={safeHref(contact.website)!}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-1.5 text-indigo-400 hover:underline"
