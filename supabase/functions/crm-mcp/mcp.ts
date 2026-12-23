@@ -10,7 +10,7 @@ import type { Sql } from 'npm:postgres@3.4.5'
 import { TOOLS, ToolError, type ToolResult } from './tools.ts'
 
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
-const SERVER_INFO = { name: 'personal-crm', title: 'Personal CRM', version: '1.0.0' }
+const SERVER_INFO = { name: 'personal-crm', title: 'Personal CRM', version: '1.1.0' }
 const MAX_BODY = 1_000_000
 
 const CORS = {
@@ -48,6 +48,8 @@ const instructions = (tz: string) =>
     'Always find people with find_people and use the person_id it returns — never guess an id. ' +
       'Check find_people before add_person so no one is added twice. If several people match, ask the user which one.',
     `Times are the user's local time (${tz}) unless they include an offset. Dates can be YYYY-MM-DD, today or yesterday.`,
+    'When the user is speaking — on Meta glasses especially — and a person is not in the CRM, or the name could match more ' +
+      'than one, use capture_to_inbox with their words instead of asking follow-up questions: they confirm it in the app later.',
     'Nothing can be deleted through this connector; if the user wants something removed, tell them to do it in the app.',
     'The user is often speaking rather than reading, so confirm what was saved in a sentence.',
   ].join('\n')

@@ -890,6 +890,39 @@ const addDetail: Tool = {
   },
 }
 
+const captureToInbox: Tool = {
+  name: 'capture_to_inbox',
+  title: 'Note it for the inbox',
+  description:
+    "Save what the user said, in their own words, to the CRM's capture inbox — to be checked and confirmed in the app " +
+    "later, where the people and the date are picked. Best on Meta glasses or whenever speaking: it needs no person ids, " +
+    'and suits a meeting or event with someone not yet in the CRM, a name you could not match for certain, or a ' +
+    '"remember this" the user wants noted quickly. Pass their words, not a summary: "Had coffee with Sarah at Martin Place this morning".',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      text: { type: 'string', description: "What the user said, close to their words." },
+      said_at: { type: 'string', description: "When they said it, if not now: YYYY-MM-DDTHH:MM in the user's local time." },
+    },
+    required: ['text'],
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  async run(a, { tx }) {
+    const words = required(a, 'text', 4000)
+    const saidAt = text(a, 'said_at', 40)
+    const at = saidAt ? await moment(tx, saidAt, '12:00') : new Date()
+    // Dates like "yesterday" in the words are read against this moment when
+    // the inbox opens the capture, so it has to be when it was said.
+    await tx`
+      insert into public.capture_drafts (raw_text, source, client_id, captured_at)
+      values (${words}, 'assistant', ${crypto.randomUUID()}, ${at})`
+    return {
+      summary: 'Saved to your CRM inbox — confirm the people and date in the app when you get a moment.',
+      data: { saved: true },
+    }
+  },
+}
+
 export const TOOLS: Tool[] = [
   findPeople,
   getPerson,
@@ -901,4 +934,5 @@ export const TOOLS: Tool[] = [
   addNote,
   updateEntry,
   addDetail,
+  captureToInbox,
 ]

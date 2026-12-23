@@ -282,7 +282,13 @@ function TriageCard({
         </p>
         <p className="text-xs text-slate-500 mt-1">
           Said {format(said, 'EEE d MMM, h:mm a')}
-          {draft.source === 'shared' ? ' · shared in' : draft.source === 'speech' ? ' · talk button' : ''}
+          {draft.source === 'shared'
+            ? ' · shared in'
+            : draft.source === 'speech'
+              ? ' · talk button'
+              : draft.source === 'assistant'
+                ? ' · via your assistant'
+                : ''}
         </p>
       </div>
 

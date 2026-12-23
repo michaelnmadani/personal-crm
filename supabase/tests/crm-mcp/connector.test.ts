@@ -77,7 +77,7 @@ section('Protocol')
 
   const list = await post({ jsonrpc: '2.0', id: 3, method: 'tools/list' })
   const tools = list.body.result.tools as any[]
-  ok(tools.length === 10, `lists 10 tools: ${tools.map((t) => t.name).join(', ')}`)
+  ok(tools.length === 11, `lists 11 tools: ${tools.map((t) => t.name).join(', ')}`)
   ok(tools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name).join() === 'find_people,get_person,list_timeline', 'the three readers are marked read-only')
   ok(tools.filter((t) => t.annotations.destructiveHint).map((t) => t.name).join() === 'update_person,update_meeting', 'only the two editors are marked as changing existing data')
   ok(!tools.some((t) => /delete|remove/.test(t.name)), 'no tool deletes anything')
@@ -211,13 +211,31 @@ let meeting = ''
   const notMine = await call('update_meeting', { entry_id: (await db`insert into public.interactions (user_id, title) values (${STRANGER}, 'theirs') returning id`)[0].id, title: 'hijacked' })
   ok(notMine.error && /No timeline entry/.test(notMine.text), "another account's entry can't be edited")
 
-  const tl = await call('list_timeline', { person_id: sarahL })
-  ok(tl.data.entries.length === 2 && tl.data.entries[0].entry_id === meeting, 'list_timeline → her entries, newest first, with everyone on each')
+  const tl = await call('list_timeline', { person_id: sarahL, days: 3650 })
+  const [{ order }] = await db`select array_agg(i.id order by i.happened_at desc) as order from public.interactions i
+    join public.interaction_participants p on p.interaction_id = i.id where p.contact_id = ${sarahL}`
+  ok(tl.data.entries.length === 2 && tl.data.entries.map((e: any) => e.entry_id).join() === order.join() &&
+     tl.data.entries.some((e: any) => e.entry_id === meeting && e.people.length === 3),
+     'list_timeline → her entries, newest first, with everyone on each')
 
   const d = await call('add_detail', { person_id: jason, label: 'Coffee', value: 'Flat white' })
   ok(d.text === 'Added "Coffee: Flat white" to Jason Miller\'s profile.' || d.text.startsWith('Added "Coffee: Flat white"'), 'add_detail → on the profile')
   const d2 = await call('add_detail', { person_id: jason, label: 'coffee', value: 'flat white' })
   ok(d2.data.added === false, 'the same detail twice → not repeated')
+}
+
+// ------------------------------------------------------- capture to inbox
+section('Capture to inbox (glasses)')
+{
+  const c = await call('capture_to_inbox', { text: 'Met Priya from Canva at Martin Place this morning, follow up next week' })
+  ok(!c.error && /Saved to your CRM inbox/.test(c.text), `capture_to_inbox → "${c.text.split('\n')[0]}"`)
+  const [d] = await db`select user_id, source, status, raw_text from public.capture_drafts order by created_at desc limit 1`
+  ok(d.user_id === ME && d.source === 'assistant' && d.status === 'pending', 'lands in my inbox as a pending capture from the assistant')
+  const timed = await call('capture_to_inbox', { text: 'Lunch with Jason yesterday', said_at: '2026-11-20T13:15' })
+  const [t] = await db`select captured_at from public.capture_drafts where raw_text = 'Lunch with Jason yesterday'`
+  ok(!timed.error && t.captured_at.toISOString() === '2026-11-20T02:15:00.000Z', 'said_at kept in Sydney time, so "yesterday" reads against it')
+  const empty = await call('capture_to_inbox', { text: '  ' })
+  ok(empty.error && /text is required/.test(empty.text), 'nothing to save → asks for the words')
 }
 
 // ---------------------------------------------------------- other accounts
@@ -226,6 +244,8 @@ section('Other accounts')
   const demoRead = await call('find_people', { name: 'Scrooge' }, keys.demo)
   ok(demoRead.data.results.length === 1, 'the demo key can read the demo account')
   const demoWrite = await call('add_person', { first_name: 'Vandal' }, keys.demo)
+  const demoCapture = await call('capture_to_inbox', { text: 'vandal' }, keys.demo)
+  ok(demoCapture.error && /read-only/.test(demoCapture.text), 'the demo key cannot fill the inbox either')
   ok(demoWrite.error && /read-only/.test(demoWrite.text), `but can't write: the demo stays read-only (${demoWrite.text})`)
   const theirs = await call('find_people', { name: 'Sarah' }, keys.stranger)
   ok(theirs.data.results.length === 1 && theirs.data.results[0].person_id === secret, "a stranger's key finds only their own Sarah")

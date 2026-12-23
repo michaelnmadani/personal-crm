@@ -141,7 +141,7 @@ export type Relationship = {
 }
 
 /** Where a capture came in from. */
-export type CaptureSource = 'typed' | 'speech' | 'shared'
+export type CaptureSource = 'typed' | 'speech' | 'shared' | 'assistant'
 
 /** Something said into the phone, waiting to be confirmed as a timeline entry or a reminder. */
 export type CaptureDraft = {
