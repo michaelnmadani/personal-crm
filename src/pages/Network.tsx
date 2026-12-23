@@ -175,6 +175,13 @@ const normCompany = (s: string) =>
     .replace(/\s+(inc|llc|ltd|corp|co|gmbh|plc|group|pty|limited)$/, '')
     .trim()
 
+/**
+ * The least zoom at which names on the chart can be read. A phone screen is
+ * held closer but is far narrower, so fitting the chart to it shrinks names to
+ * a few pixels: there it holds a closer zoom and leaves the rest to panning.
+ */
+const legibleZoom = (cy: cytoscape.Core) => (cy.width() < 640 ? 0.9 : 0.55)
+
 export function Network() {
   const { data: contacts } = useContacts()
   const { data: rels } = useRelationships()
@@ -190,6 +197,7 @@ export function Network() {
   const [selected, setSelected] = useState<Selected>(null)
   const [search, setSearch] = useState('')
   const [kindFilter, setKindFilter] = useState<'all' | 'business' | 'personal'>('all')
+  const [showFilters, setShowFilters] = useState(false)
   const [groupFilter, setGroupFilter] = useState(params.get('group') ?? '')
   // Focus is a set: double-tapping another person adds their network to the
   // view rather than replacing it.
@@ -664,7 +672,7 @@ export function Network() {
     // The layout guarantees no label collisions at 1:1, so overlap can only
     // come from fitting a large graph into a small viewport. Rather than shrink
     // to illegibility, hold a readable zoom and let the user pan.
-    const LEGIBLE_ZOOM = 0.55
+    const LEGIBLE_ZOOM = legibleZoom(cy)
     cy.fit(undefined, 50)
     if (cy.zoom() < LEGIBLE_ZOOM) {
       cy.zoom(LEGIBLE_ZOOM)
@@ -908,7 +916,7 @@ export function Network() {
       }),
     )
     cy.fit(undefined, 50)
-    if (cy.zoom() < 0.55) cy.zoom(0.55)
+    if (cy.zoom() < legibleZoom(cy)) cy.zoom(legibleZoom(cy))
   }
 
   // Focusing on people switches the chart to the ego layout, where distance
@@ -919,6 +927,7 @@ export function Network() {
   const selectedGroup = selected?.kind === 'group' ? (groups ?? []).find((g) => g.id === selected.id) : null
   const selectedCompany = selected?.kind === 'company' ? companyIndex.get(selected.key) : null
   const hasAnything = (contacts ?? []).length > 0
+  const activeFilters = (kindFilter !== 'all' ? 1 : 0) + (groupFilter ? 1 : 0) + (focusCompany ? 1 : 0)
 
   const focusNames = focusPeople.map((id) => ({ id, name: (byId.get(id) && fullName(byId.get(id)!)) || 'person' }))
   const focusLabel = focusNames.length > 0
@@ -967,6 +976,18 @@ export function Network() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </form>
+        {/* On a phone the filters fold away behind this button, so the chart
+            isn't pushed half off the screen. From sm up they're always shown. */}
+        <button
+          type="button"
+          className={`${btnGhost} sm:hidden`}
+          onClick={() => setShowFilters((v) => !v)}
+          aria-expanded={showFilters}
+          aria-controls="network-filters"
+        >
+          Filters{activeFilters > 0 ? ` (${activeFilters})` : ''}
+        </button>
+        <div id="network-filters" className={`${showFilters ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2 sm:contents`}>
         <div className="flex gap-1.5">
           {(['all', 'business', 'personal'] as const).map((k) => (
             <button
@@ -980,6 +1001,7 @@ export function Network() {
         </div>
         <select
           className={`${input} w-auto`}
+          aria-label="Focus on a company"
           value={focusCompany ?? ''}
           onChange={(e) => (e.target.value ? focusOnCompany(e.target.value) : clearFocus())}
         >
@@ -990,7 +1012,7 @@ export function Network() {
             </option>
           ))}
         </select>
-        <select className={`${input} w-auto`} value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)}>
+        <select className={`${input} w-auto`} aria-label="Filter by group" value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)}>
           <option value="">All groups</option>
           {(groups ?? []).map((g) => (
             <option key={g.id} value={g.id}>
@@ -1048,6 +1070,7 @@ export function Network() {
           />
           <span>dense</span>
         </label>
+        </div>
       </div>
 
       {(focusLabel || note) && (
@@ -1210,7 +1233,7 @@ export function Network() {
         />
       )}
 
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-slate-500">
         Search a name to see just their network, or click a <span className="text-sky-500">company</span> or group hub to
         explore everyone there. Drag to pan · scroll or the slider on the left to zoom. Blue hubs group people by shared
         employer, coloured ones by group, and a tint shows how far each cluster reaches — where two tints overlap, those

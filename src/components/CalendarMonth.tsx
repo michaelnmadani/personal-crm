@@ -99,6 +99,28 @@ export function CalendarMonth({ itemsFor }: { itemsFor: (start: Date, end: Date)
     })
   }
   const pickedItems = picked ? dayItems(picked) : []
+  // The phone's agenda: what's left of this month, or all of another month.
+  const agenda = useMemo(() => {
+    const from = isSameMonth(month, new Date()) ? new Date(new Date().setHours(0, 0, 0, 0)) : month
+    return items
+      .filter((it) => isSameMonth(it.date, month) && it.date >= from)
+      .sort((a, b) => a.date.getTime() - b.date.getTime())
+  }, [items, month])
+
+  const itemRow = (it: CalItem, withDate = false) => (
+    <li key={it.id} className="flex items-center gap-2 text-sm min-w-0">
+      {withDate && <span className="w-14 shrink-0 text-xs text-slate-400">{format(it.date, 'EEE d')}</span>}
+      <span className={`shrink-0 px-1.5 py-0.5 rounded text-[0.625rem] ${STYLE[it.kind].chip}`}>{STYLE[it.kind].name}</span>
+      {it.contactId ? (
+        <Link to={`/contacts/${it.contactId}`} className="truncate text-slate-100 hover:text-indigo-300">
+          {it.label}
+        </Link>
+      ) : (
+        <span className="truncate text-slate-100">{it.label}</span>
+      )}
+      {it.detail && <span className="hidden sm:inline text-xs text-slate-400">· {it.detail}</span>}
+    </li>
+  )
 
   /** One day box. `half` is used for the stacked Sat/Sun pair, which shares a
    *  single column and so must not claim a full cell's height each. */
@@ -111,20 +133,29 @@ export function CalendarMonth({ itemsFor }: { itemsFor: (start: Date, end: Date)
       <button
         key={d.toISOString()}
         onClick={() => setPicked(isPicked ? null : d)}
-        className={`${half ? 'min-h-0' : 'min-h-16 cal-cell'} flex flex-col items-stretch rounded-lg border p-1 text-left overflow-hidden transition-colors ${
+        className={`${half ? 'min-h-0' : 'min-h-11 sm:min-h-16 cal-cell'} flex flex-col items-stretch rounded-lg border p-1 text-left overflow-hidden transition-colors ${
           today
             ? 'border-indigo-500 bg-indigo-500/30'
             : isPicked
               ? 'border-indigo-500 bg-indigo-500/10'
               : 'border-slate-800 hover:border-slate-600'
-        } ${outside ? 'opacity-40' : ''}`}
+        } ${outside ? 'opacity-60' : ''}`}
       >
         <span className={`block cal-day font-bold leading-none ${today ? 'text-slate-100' : 'text-slate-300'}`}>
           {format(d, 'd')}
         </span>
+        {/* On a phone a day is too narrow for any words: coloured dots say
+            what's on it, and the agenda below the grid gives the detail. */}
+        {list.length > 0 && (
+          <span className="sm:hidden mt-1 flex flex-wrap gap-0.5" aria-label={`${list.length} item${list.length === 1 ? '' : 's'}`}>
+            {list.slice(0, 4).map((it) => (
+              <span key={it.id} className={`w-1.5 h-1.5 rounded-full ${STYLE[it.kind].dot}`} />
+            ))}
+          </span>
+        )}
         {/* Details wrap onto as many lines as they need rather than being
             truncated — there's vertical room for it on desktop. */}
-        <span className="mt-0.5 block space-y-0.5">
+        <span className="mt-0.5 hidden sm:block space-y-0.5">
           {list.slice(0, half ? 2 : 4).map((it) => (
             <span
               key={it.id}
@@ -242,21 +273,20 @@ export function CalendarMonth({ itemsFor }: { itemsFor: (start: Date, end: Date)
           {pickedItems.length === 0 ? (
             <p className="text-sm text-slate-400">Nothing on this day.</p>
           ) : (
-            <ul className="space-y-1.5">
-              {pickedItems.map((it) => (
-                <li key={it.id} className="flex items-center gap-2 text-sm">
-                  <span className={`px-1.5 py-0.5 rounded text-[0.625rem] ${STYLE[it.kind].chip}`}>{STYLE[it.kind].name}</span>
-                  {it.contactId ? (
-                    <Link to={`/contacts/${it.contactId}`} className="text-slate-100 hover:text-indigo-300">
-                      {it.label}
-                    </Link>
-                  ) : (
-                    <span className="text-slate-100">{it.label}</span>
-                  )}
-                  {it.detail && <span className="text-xs text-slate-400">· {it.detail}</span>}
-                </li>
-              ))}
-            </ul>
+            <ul className="space-y-1.5">{pickedItems.map((it) => itemRow(it))}</ul>
+          )}
+        </div>
+      )}
+
+      {!picked && (
+        <div className="sm:hidden mt-3 border-t border-slate-800 pt-3">
+          <p className="text-xs font-semibold text-slate-300 mb-2">
+            {isSameMonth(month, new Date()) ? 'Coming up this month' : format(month, 'MMMM')}
+          </p>
+          {agenda.length === 0 ? (
+            <p className="text-sm text-slate-400">Nothing else this month.</p>
+          ) : (
+            <ul className="space-y-1.5">{agenda.map((it) => itemRow(it, true))}</ul>
           )}
         </div>
       )}

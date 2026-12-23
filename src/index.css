@@ -70,6 +70,9 @@ html {
   --graph-node-both: #8b5cf6;
   --graph-hub: #0ea5e9;
   --graph-edge: #64748b;
+  /* Muted text, a shade stronger than Tailwind's, so it reaches the 4.5:1
+     contrast accessibility guidelines ask for on the cards and the page. */
+  --color-slate-500: #71839c;
 }
 [data-theme='light'] {
   --graph-label: #334155;
@@ -134,7 +137,7 @@ body {
   --color-slate-800: #e2e8f0;
   --color-slate-700: #cbd5e1;
   --color-slate-600: #8b98ab;
-  --color-slate-500: #64748b;
+  --color-slate-500: #5f6e84;
   --color-slate-400: #4b5766;
   --color-slate-300: #334155;
   --color-slate-200: #24303f;
@@ -204,7 +207,7 @@ body {
   --color-slate-800: #d9e3b8; /* input/chip bg */
   --color-slate-700: #c4d89b; /* borders — sage */
   --color-slate-600: #9aad6a; /* faint text */
-  --color-slate-500: #7e924f; /* muted text — moss */
+  --color-slate-500: #617146; /* muted text — moss */
   --color-slate-400: #5f6f45; /* labels — olive */
   --color-slate-300: #4a5636;
   --color-slate-200: #38412a;

@@ -115,7 +115,7 @@ export function AuthPage() {
             Forgot password?
           </button>
         </form>
-        <p className="text-center text-xs text-slate-600 mt-4">Your private relationship database — only you can see it.</p>
+        <p className="text-center text-xs text-slate-500 mt-4">Your private relationship database — only you can see it.</p>
         <p className="text-center text-xs text-slate-700 mt-1">
           Demo login prefilled — clear the fields and sign in with your own account instead.
         </p>

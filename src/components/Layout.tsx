@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
@@ -71,7 +71,16 @@ export function Layout() {
     }
   }, [queryClient])
 
-  const showBanner = dueCount > 0 && location.pathname !== '/' && location.pathname !== '/reminders'
+  // The banner can be put away until something new falls due: closing it
+  // remembers how many were due (for this browser session), and it comes back
+  // only when that number goes up.
+  const [dismissedAt, setDismissedAt] = useState(() => Number(sessionStorage.getItem('crm-banner-dismissed') ?? 0))
+  const dismissBanner = () => {
+    sessionStorage.setItem('crm-banner-dismissed', String(dueCount))
+    setDismissedAt(dueCount)
+  }
+  const showBanner =
+    dueCount > dismissedAt && location.pathname !== '/' && location.pathname !== '/reminders'
   // Not on the capture screen itself, and not on the network chart, where it
   // would sit on top of the selection panel that has to stay in view.
   const showCaptureButton = location.pathname !== '/capture' && location.pathname !== '/network'
@@ -111,9 +120,18 @@ export function Layout() {
 
       {/* Overdue banner — persistent in-app alert, shown on every screen except Catch Up/Reminders */}
       {showBanner && (
-        <NavLink to="/" className="block bg-red-600/90 text-white text-sm font-medium text-center py-2 px-4">
-          {dueCount} reminder{dueCount === 1 ? '' : 's'} need{dueCount === 1 ? 's' : ''} your attention →
-        </NavLink>
+        <div className="flex items-center border-b border-amber-500/30 bg-amber-500/10 text-sm">
+          <NavLink to="/" className="flex-1 flex items-center justify-center gap-2 py-2 px-4 text-slate-200 hover:text-slate-100">
+            <Icon name="bell" className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>
+              {dueCount} reminder{dueCount === 1 ? '' : 's'} need{dueCount === 1 ? 's' : ''} your attention
+              <span className="ml-1 underline underline-offset-2">Catch up →</span>
+            </span>
+          </NavLink>
+          <button onClick={dismissBanner} className="p-2 mr-1 text-slate-400 hover:text-slate-200" aria-label="Hide until another reminder is due">
+            <Icon name="x" className="w-4 h-4" />
+          </button>
+        </div>
       )}
 
       {/* Full width beside the sidebar — the content sizes itself, so wide

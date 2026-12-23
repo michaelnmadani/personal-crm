@@ -302,11 +302,13 @@ export function GroupManager() {
         <input
           className={`${input} flex-1 basis-48 min-w-40`}
           placeholder="New group — church, team, company…"
+          aria-label="New group name"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <select
           className={`${FIELD} shrink-0 capitalize`}
+          aria-label="New group type"
           value={type}
           onChange={(e) => setType(e.target.value as GroupType)}
         >

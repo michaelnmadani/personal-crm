@@ -261,7 +261,7 @@ export function CatchUp() {
                     {(i.participants ?? []).map(
                       (p, idx) =>
                         p.contacts && (
-                          <Link key={p.contact_id} to={`/contacts/${p.contacts.id}`} className="text-indigo-400 hover:underline">
+                          <Link key={p.contact_id} to={`/contacts/${p.contacts.id}`} className="text-indigo-400 underline decoration-indigo-400/40 underline-offset-2 hover:decoration-indigo-400">
                             {idx > 0 ? ', ' : ''}
                             {fullName(p.contacts)}
                           </Link>

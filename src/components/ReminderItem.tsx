@@ -33,7 +33,7 @@ export function ReminderItem({ reminder, showContact = true }: { reminder: Remin
           {showContact && reminder.contacts && (
             <>
               {' · '}
-              <Link to={`/contacts/${reminder.contacts.id}`} className="text-indigo-400 hover:underline">
+              <Link to={`/contacts/${reminder.contacts.id}`} className="text-indigo-400 underline decoration-indigo-400/40 underline-offset-2 hover:decoration-indigo-400">
                 {fullName(reminder.contacts)}
               </Link>
             </>

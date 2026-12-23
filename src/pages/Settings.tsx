@@ -114,7 +114,7 @@ export function Settings() {
                   style={{ background: `linear-gradient(135deg, ${bg} 50%, ${accent} 50%)` }}
                 />
                 {THEME_LABELS[t]}
-                {t === 'dark' && <span className="text-[0.625rem] text-slate-500">default</span>}
+                {t === 'dark' && <span className="text-[0.625rem] text-slate-400">default</span>}
               </button>
             )
           })}
@@ -139,7 +139,7 @@ export function Settings() {
                 {/* Preview the actual step so the choice is self-evident. */}
                 <span className={t === 'small' ? 'text-sm' : t === 'medium' ? 'text-base' : 'text-lg'}>A</span>
                 <span className="text-sm">{TEXT_SIZE_LABEL[t]}</span>
-                {t === 'small' && <span className="text-[0.625rem] text-slate-500">default</span>}
+                {t === 'small' && <span className="text-[0.625rem] text-slate-400">default</span>}
               </button>
             )
           })}

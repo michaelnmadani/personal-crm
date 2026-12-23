@@ -150,7 +150,7 @@ export function Contacts() {
         <button type="button" className={btnGhost} onClick={() => setCreating(true)} title="Open a full new-contact form">
           New contact
         </button>
-        <select className={`${input} w-auto`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+        <select className={`${input} w-auto`} aria-label="Sort contacts" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
           <option value="modified">Recently modified</option>
           <option value="name">A–Z</option>
           <option value="recent">Recently contacted</option>
@@ -224,7 +224,7 @@ export function Contacts() {
               >
                 <button
                   onClick={(e) => toggleFavorite(e, c.id, c.favorite)}
-                  className={`absolute top-2 right-2 ${c.favorite ? 'text-amber-400' : 'text-slate-600 hover:text-amber-400'}`}
+                  className={`absolute top-2 right-2 ${c.favorite ? 'text-amber-400' : 'text-slate-500 hover:text-amber-400'}`}
                   aria-label={c.favorite ? 'Remove from favourites' : 'Add to favourites'}
                   aria-pressed={c.favorite}
                   title={c.favorite ? 'Favourited' : 'Favourite'}
@@ -251,7 +251,7 @@ export function Contacts() {
                   </div>
                 )}
                 {tileSize !== 'small' && (
-                  <p className="text-[0.6875rem] text-slate-600 mt-auto" title={`Last modified ${fmtDateTime(c.last_modified)}`}>
+                  <p className="text-[0.6875rem] text-slate-500 mt-auto" title={`Last modified ${fmtDateTime(c.last_modified)}`}>
                     {c.last_contacted ? ago(c.last_contacted) : 'no contact logged'}
                     <span className="block">edited {ago(c.last_modified)}</span>
                   </p>
@@ -267,7 +267,7 @@ export function Contacts() {
               <Link to={`/contacts/${c.id}`} className="flex items-center gap-3 p-3 hover:bg-slate-800/50">
                 <button
                   onClick={(e) => toggleFavorite(e, c.id, c.favorite)}
-                  className={`shrink-0 ${c.favorite ? 'text-amber-400' : 'text-slate-600 hover:text-amber-400'}`}
+                  className={`shrink-0 ${c.favorite ? 'text-amber-400' : 'text-slate-500 hover:text-amber-400'}`}
                   aria-label={c.favorite ? 'Remove from favourites' : 'Add to favourites'}
                   aria-pressed={c.favorite}
                   title={c.favorite ? 'Favourited' : 'Favourite'}
@@ -292,8 +292,8 @@ export function Contacts() {
                       </span>
                     ))}
                   </div>
-                  <p className="text-[0.6875rem] text-slate-600">{c.last_contacted ? ago(c.last_contacted) : 'no contact logged'}</p>
-                  <p className="text-[0.6875rem] text-slate-600" title={`Last modified ${fmtDateTime(c.last_modified)}`}>
+                  <p className="text-[0.6875rem] text-slate-500">{c.last_contacted ? ago(c.last_contacted) : 'no contact logged'}</p>
+                  <p className="text-[0.6875rem] text-slate-500" title={`Last modified ${fmtDateTime(c.last_modified)}`}>
                     edited {ago(c.last_modified)}
                   </p>
                 </div>

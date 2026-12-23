@@ -10,7 +10,7 @@ export function ConfirmButton({
   label,
   children,
   className = '',
-  idleClassName = 'text-slate-600 hover:text-red-400',
+  idleClassName = 'text-slate-500 hover:text-red-400',
   armedClassName = 'text-xs font-medium text-red-400 whitespace-nowrap',
   confirmText = 'Remove?',
 }: {

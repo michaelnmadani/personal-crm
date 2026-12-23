@@ -115,7 +115,7 @@ function MergeModal({ contact, onClose }: { contact: ContactOverview; onClose: (
             </button>
           ))}
           {options.length === 0 && (
-            <p className="p-3 text-sm text-slate-600">
+            <p className="p-3 text-sm text-slate-500">
               {search.trim() ? 'No matches.' : 'No obvious duplicates — search by name to pick anyone.'}
             </p>
           )}
@@ -245,7 +245,7 @@ function GroupsSection({ contactId }: { contactId: string }) {
               </span>
             ),
         )}
-        {(memberships ?? []).length === 0 && !adding && <span className="text-sm text-slate-600">None yet.</span>}
+        {(memberships ?? []).length === 0 && !adding && <span className="text-sm text-slate-500">None yet.</span>}
       </div>
       {removeFrom.isError && <p className="text-sm text-red-400 mt-1">{(removeFrom.error as Error).message}</p>}
       {adding && (
@@ -353,7 +353,7 @@ function ConnectionsSection({ contactId }: { contactId: string }) {
                   {fullName(person)}
                 </Link>
                 <button
-                  className={`ml-auto ${revealOnHover} text-slate-600 hover:text-indigo-400`}
+                  className={`ml-auto ${revealOnHover} text-slate-500 hover:text-indigo-400`}
                   onClick={() => {
                     setEditing(r.id)
                     setDraft(r.notes ?? '')
@@ -363,7 +363,7 @@ function ConnectionsSection({ contactId }: { contactId: string }) {
                   <Icon name="edit" className="w-3.5 h-3.5" />
                 </button>
                 <ConfirmButton
-                  idleClassName={`${revealOnHover} text-slate-600 hover:text-red-400`}
+                  idleClassName={`${revealOnHover} text-slate-500 hover:text-red-400`}
                   onConfirm={() => remove.mutate(r.id)}
                   label={`Remove connection to ${fullName(person)}`}
                 >
@@ -396,7 +396,7 @@ function ConnectionsSection({ contactId }: { contactId: string }) {
             </li>
           )
         })}
-        {mine.length === 0 && !adding && <li className="text-sm text-slate-600 col-span-full">None yet.</li>}
+        {mine.length === 0 && !adding && <li className="text-sm text-slate-500 col-span-full">None yet.</li>}
       </ul>
       {adding && (
         <form onSubmit={submit} className="mt-2 space-y-2 border-t border-slate-800 pt-2">
@@ -474,7 +474,7 @@ function FamilyEditor({ contactId }: { contactId: string }) {
               </span>
               <ConfirmButton
                 className="ml-auto"
-                idleClassName={`${revealOnHover} text-slate-600 hover:text-red-400`}
+                idleClassName={`${revealOnHover} text-slate-500 hover:text-red-400`}
                 onConfirm={() => remove.mutate(f.id)}
                 label={`Remove ${f.name}`}
               >
@@ -484,7 +484,7 @@ function FamilyEditor({ contactId }: { contactId: string }) {
           )
         })}
         {(family ?? []).length === 0 && !adding && (
-          <li className="text-sm text-slate-600 lg:col-span-2">None recorded.</li>
+          <li className="text-sm text-slate-500 lg:col-span-2">None recorded.</li>
         )}
       </ul>
       {remove.isError && <p className="text-sm text-red-400 mt-1">{(remove.error as Error).message}</p>}
@@ -759,7 +759,7 @@ function PasteWorkHistory({
                       current
                     </label>
                   </div>
-                  <p className="text-[0.6875rem] text-slate-600">
+                  <p className="text-[0.6875rem] text-slate-500">
                     from “{r.draft.raw_period}”{r.dupe && ' · already saved'}
                   </p>
                 </div>
@@ -859,7 +859,7 @@ function WorkHistoryEditor({ contactId }: { contactId: string }) {
                 {w.notes && <span className="block text-xs text-slate-500">{w.notes}</span>}
               </span>
               <button
-                className={`ml-auto ${revealOnHover} text-slate-600 hover:text-indigo-400`}
+                className={`ml-auto ${revealOnHover} text-slate-500 hover:text-indigo-400`}
                 onClick={() => {
                   setEditing(w.id)
                   setAdding(false)
@@ -869,7 +869,7 @@ function WorkHistoryEditor({ contactId }: { contactId: string }) {
                 <Icon name="edit" className="w-3.5 h-3.5" />
               </button>
               <ConfirmButton
-                idleClassName={`${revealOnHover} text-slate-600 hover:text-red-400`}
+                idleClassName={`${revealOnHover} text-slate-500 hover:text-red-400`}
                 onConfirm={() => remove.mutate(w.id)}
                 label={`Remove role at ${w.company}`}
               >
@@ -878,7 +878,7 @@ function WorkHistoryEditor({ contactId }: { contactId: string }) {
             </li>
           ),
         )}
-        {(work ?? []).length === 0 && !adding && <li className="text-sm text-slate-600">None recorded.</li>}
+        {(work ?? []).length === 0 && !adding && <li className="text-sm text-slate-500">None recorded.</li>}
       </ul>
       {remove.isError && <p className="text-sm text-red-400 mt-1">{(remove.error as Error).message}</p>}
       {adding && (
@@ -981,7 +981,7 @@ function FactsEditor({ contactId }: { contactId: string }) {
             <span className="text-slate-200 min-w-0 break-words">{f.value}</span>
             <ConfirmButton
               className="ml-auto"
-              idleClassName={`${revealOnHover} text-slate-600 hover:text-red-400`}
+              idleClassName={`${revealOnHover} text-slate-500 hover:text-red-400`}
               onConfirm={() => remove.mutate(f.id)}
               label={`Remove ${f.label}`}
             >
@@ -1135,7 +1135,9 @@ export function ContactProfile() {
 
       {/* Header */}
       <header className={`${card} p-5`}>
-        <div className="flex items-start gap-4">
+        {/* On a phone the action buttons take their own row above, so the name
+            and role get the full width beside the photo. */}
+        <div className="flex flex-wrap sm:flex-nowrap items-start gap-4">
           <PhotoAvatar contact={contact} />
           <div className="min-w-0 flex-1">
             <h1 className="text-xl font-bold flex items-center gap-2 flex-wrap">
@@ -1151,7 +1153,7 @@ export function ContactProfile() {
               <TagRow contactId={contact.id} />
             </div>
           </div>
-          <div className="flex gap-1">
+          <div className="flex gap-1 order-first w-full justify-end -mb-3 sm:order-none sm:w-auto sm:mb-0">
             <button
               className={contact.favorite ? btnGhost + ' text-amber-400' : btnGhost}
               onClick={() => setFavorite.mutate({ id: contact.id, favorite: !contact.favorite })}
@@ -1252,7 +1254,7 @@ export function ContactProfile() {
               </button>
             </div>
             {contactReminders.length === 0 ? (
-              <p className="text-sm text-slate-600">None open.</p>
+              <p className="text-sm text-slate-500">None open.</p>
             ) : (
               <div className="divide-y divide-slate-800">
                 {contactReminders.map((r) => (
@@ -1334,7 +1336,7 @@ export function ContactProfile() {
                   </div>
                   <div className="flex gap-1 self-start [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-within:opacity-100">
                     <button
-                      className="text-slate-600 hover:text-indigo-300"
+                      className="text-slate-500 hover:text-indigo-300"
                       onClick={() => setEditingInteractionId(i.id)}
                       aria-label="Edit entry"
                       title="Edit / backfill comments"
@@ -1353,7 +1355,7 @@ export function ContactProfile() {
               )
             })}
             {(interactions ?? []).length === 0 && (
-              <li className="text-sm text-slate-600">No history yet — log your first note above.</li>
+              <li className="text-sm text-slate-500">No history yet — log your first note above.</li>
             )}
           </ul>
         </div>

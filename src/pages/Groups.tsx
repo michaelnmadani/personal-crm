@@ -178,7 +178,7 @@ export function GroupDetail() {
                   {m.role && <span className="text-xs text-slate-500">{m.role}</span>}
                   <ConfirmButton
                     className="ml-auto"
-                    idleClassName={`${revealOnHover} text-slate-600 hover:text-red-400`}
+                    idleClassName={`${revealOnHover} text-slate-500 hover:text-red-400`}
                     onConfirm={() => removeMember.mutate({ groupId: group.id, contactId: m.contact_id })}
                     label={`Remove ${fullName(m.contacts)} from the group`}
                   >
@@ -187,7 +187,7 @@ export function GroupDetail() {
                 </li>
               ),
           )}
-          {(members ?? []).length === 0 && <li className="text-sm text-slate-600 py-2">No members yet.</li>}
+          {(members ?? []).length === 0 && <li className="text-sm text-slate-500 py-2">No members yet.</li>}
         </ul>
 
         {removeMember.isError && (
@@ -196,7 +196,7 @@ export function GroupDetail() {
 
         {options.length > 0 && (
           <form onSubmit={submit} className="flex flex-wrap gap-2 mt-3 border-t border-slate-800 pt-3">
-            <select className={input} value={adding} onChange={(e) => setAdding(e.target.value)}>
+            <select className={input} aria-label="Add a member" value={adding} onChange={(e) => setAdding(e.target.value)}>
               <option value="">— add a member —</option>
               {options.map((c) => (
                 <option key={c.id} value={c.id}>
